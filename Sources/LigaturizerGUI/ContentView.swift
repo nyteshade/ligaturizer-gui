@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct ContentView: View {
     @EnvironmentObject var viewModel: ContentViewModel
+    @Environment(\.openSettings) private var openSettings
     @State private var selection = Set<UUID>()
 
     var body: some View {
@@ -40,7 +41,7 @@ struct ContentView: View {
                         .foregroundColor(.secondary)
                 }
 
-                Button(action: { viewModel.showSettings.toggle() }) {
+                Button(action: { openSettings() }) {
                     Label("Settings", systemImage: "gearshape")
                 }
             }
@@ -102,10 +103,7 @@ struct ContentView: View {
                 DependencyWizardView(isPresented: $viewModel.showDependencyWizard)
             }
         }
-        .sheet(isPresented: $viewModel.showSettings) {
-            SettingsView()
-                .environmentObject(viewModel)
-        }
+
         .onAppear {
             NSApp.windows.first?.title = "Ligaturizer"
         }

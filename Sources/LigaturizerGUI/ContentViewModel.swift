@@ -166,16 +166,33 @@ final class ContentViewModel: ObservableObject {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: ffPath)
             process.arguments = ["--version"]
+            let outPipe = Pipe()
             let errPipe = Pipe()
-            process.standardOutput = Pipe()
+            process.standardOutput = outPipe
             process.standardError = errPipe
             do {
                 try process.run()
                 process.waitUntilExit()
+                // fontforge --version prints a copyright block to stderr and version info
+                // to both stdout and stderr. Collect both and look for the version line.
+                let outData = outPipe.fileHandleForReading.readDataToEndOfFile()
                 let errData = errPipe.fileHandleForReading.readDataToEndOfFile()
-                let ver = String(data: errData, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                let shortVer = ver.components(separatedBy: "\n").first ?? ver
-                return .installed(version: shortVer.isEmpty ? "installed" : shortVer)
+                let outStr = String(data: outData, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let errStr = String(data: errData, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let combined = outStr + "\n" + errStr
+                // Extract version from lines like "Version: 20251009" or "fontforge 20251009"
+                for line in combined.components(separatedBy: "\n") {
+                    let trimmed = line.trimmingCharacters(in: .whitespaces)
+                    if trimmed.hasPrefix("Version:") {
+                        let ver = trimmed.replacingOccurrences(of: "Version:", with: "").trimmingCharacters(in: .whitespaces)
+                        if !ver.isEmpty { return .installed(version: "FontForge \(ver)") }
+                    }
+                    if let match = trimmed.range(of: #"^fontforge\s+(\S+)$"#, options: .regularExpression) {
+                        let ver = String(trimmed[match]).replacingOccurrences(of: "fontforge ", with: "")
+                        return .installed(version: "FontForge \(ver)")
+                    }
+                }
+                return .installed(version: "installed")
             } catch {}
         }
         return .notInstalled

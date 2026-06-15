@@ -51,6 +51,7 @@ struct LigaturizerApp: App {
             SettingsView()
                 .environmentObject(viewModel)
         }
+        .defaultSize(width: 520, height: 440)
     }
 
     private func openFontFile() {

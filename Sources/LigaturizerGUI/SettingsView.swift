@@ -22,7 +22,7 @@ struct SettingsView: View {
                     Label("About", systemImage: "info.circle")
                 }
         }
-        .frame(width: 500, height: 380)
+        .frame(minWidth: 460, minHeight: 400)
     }
 }
 
@@ -32,93 +32,95 @@ struct DependenciesTab: View {
     @EnvironmentObject var viewModel: ContentViewModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("Dependencies")
-                .font(.title2)
-                .fontWeight(.semibold)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Dependencies")
+                    .font(.title2)
+                    .fontWeight(.semibold)
 
-            Text("Ligaturizer uses FontForge (installed via Homebrew) to add ligatures to your fonts. Both must be installed for the app to work.")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Divider()
-
-            // Homebrew
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: "mug.fill")
-                        .foregroundColor(.orange)
-                    Text("Homebrew")
-                        .font(.headline)
-                    Spacer()
-                    statusView(for: viewModel.homebrewStatus) {
-                        viewModel.installHomebrew()
-                    }
-                }
-                Text("Package manager for macOS. Required to install FontForge.")
-                    .font(.caption)
+                Text("Ligaturizer uses FontForge (installed via Homebrew) to add ligatures to your fonts. Both must be installed for the app to work.")
+                    .font(.subheadline)
                     .foregroundColor(.secondary)
-            }
-            .padding()
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color(NSColor.controlBackgroundColor)))
+                    .fixedSize(horizontal: false, vertical: true)
 
-            // FontForge
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: "f.square")
-                        .foregroundColor(.blue)
-                    Text("FontForge")
-                        .font(.headline)
-                    Spacer()
-                    statusView(for: viewModel.fontforgeStatus) {
-                        viewModel.installFontForge()
+                Divider()
+
+                // Homebrew
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Image(systemName: "mug.fill")
+                            .foregroundColor(.orange)
+                        Text("Homebrew")
+                            .font(.headline)
+                        Spacer()
+                        statusView(for: viewModel.homebrewStatus) {
+                            viewModel.installHomebrew()
+                        }
                     }
+                    Text("Package manager for macOS. Required to install FontForge.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                 }
-                Text("Open-source font editor. Ligaturize.py uses FontForge's Python bindings to copy ligatures from Fira Code into your chosen fonts.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-            .padding()
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color(NSColor.controlBackgroundColor)))
+                .padding()
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color(NSColor.controlBackgroundColor)))
 
-            // fonttools
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: "hammer")
-                        .foregroundColor(.green)
-                    Text("fonttools")
-                        .font(.headline)
-                    Spacer()
-                    statusView(for: viewModel.fonttoolsStatus) {
-                        viewModel.installFonttools()
+                // FontForge
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Image(systemName: "f.square")
+                            .foregroundColor(.blue)
+                        Text("FontForge")
+                            .font(.headline)
+                        Spacer()
+                        statusView(for: viewModel.fontforgeStatus) {
+                            viewModel.installFontForge()
+                        }
                     }
+                    Text("Open-source font editor. Ligaturize.py uses FontForge's Python bindings to copy ligatures from Fira Code into your chosen fonts.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                 }
-                Text("Python library for font manipulation. Used to decompose variable fonts into individual static instances before ligaturizing.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-            .padding()
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color(NSColor.controlBackgroundColor)))
+                .padding()
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color(NSColor.controlBackgroundColor)))
 
-            Spacer()
-
-            HStack {
-                Button("Re-check Dependencies") {
-                    viewModel.checkDependencies()
+                // fonttools
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Image(systemName: "hammer")
+                            .foregroundColor(.green)
+                        Text("fonttools")
+                            .font(.headline)
+                        Spacer()
+                        statusView(for: viewModel.fonttoolsStatus) {
+                            viewModel.installFonttools()
+                        }
+                    }
+                    Text("Python library for font manipulation. Used to decompose variable fonts into individual static instances before ligaturizing.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                 }
+                .padding()
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color(NSColor.controlBackgroundColor)))
 
                 Spacer()
 
-                if !viewModel.allDependenciesReady {
-                    Button("Open Setup Wizard") {
-                        viewModel.showDependencyWizard = true
+                HStack {
+                    Button("Re-check Dependencies") {
+                        viewModel.checkDependencies()
                     }
-                    .buttonStyle(.borderedProminent)
+
+                    Spacer()
+
+                    if !viewModel.allDependenciesReady {
+                        Button("Open Setup Wizard") {
+                            viewModel.showDependencyWizard = true
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
                 }
             }
+            .padding(24)
         }
-        .padding(24)
     }
 
     @ViewBuilder
@@ -159,42 +161,44 @@ struct GeneralTab: View {
     @AppStorage("scaleThreshold") private var scaleThreshold = 0.1
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("General")
-                .font(.title2)
-                .fontWeight(.semibold)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("General")
+                    .font(.title2)
+                    .fontWeight(.semibold)
 
-            Text("These settings affect how Ligaturizer processes your fonts.")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-
-            Divider()
-
-            VStack(alignment: .leading, spacing: 12) {
-                Toggle("Copy individual character glyphs", isOn: $copyCharacterGlyphs)
-                    .font(.headline)
-                Text("When enabled, punctuation characters like &, ~, <, > etc. will be copied from Fira Code. This makes the ligatures match more closely but may look out of place with the rest of the font.")
-                    .font(.caption)
+                Text("These settings affect how Ligaturizer processes your fonts.")
+                    .font(.subheadline)
                     .foregroundColor(.secondary)
 
-                HStack {
-                    Text("Scale threshold:")
+                Divider()
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Toggle("Copy individual character glyphs", isOn: $copyCharacterGlyphs)
                         .font(.headline)
-                    Text("\(scaleThreshold, specifier: "%.0f%%")")
-                        .monospacedDigit()
-                        .foregroundColor(.accentColor)
-                }
-                Slider(value: $scaleThreshold, in: 0...2, step: 0.05)
-                Text("Controls width difference threshold for scaling copied character glyphs. 0 = always scale, 2 = never scale.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-            .padding()
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color(NSColor.controlBackgroundColor)))
+                    Text("When enabled, punctuation characters like &, ~, <, > etc. will be copied from Fira Code. This makes the ligatures match more closely but may look out of place with the rest of the font.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
 
-            Spacer()
+                    HStack {
+                        Text("Scale threshold:")
+                            .font(.headline)
+                        Text("\(scaleThreshold, specifier: "%.0f%%")")
+                            .monospacedDigit()
+                            .foregroundColor(.accentColor)
+                    }
+                    Slider(value: $scaleThreshold, in: 0...2, step: 0.05)
+                    Text("Controls width difference threshold for scaling copied character glyphs. 0 = always scale, 2 = never scale.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                .padding()
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color(NSColor.controlBackgroundColor)))
+
+                Spacer()
+            }
+            .padding(24)
         }
-        .padding(24)
     }
 }
 
